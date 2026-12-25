@@ -2,7 +2,7 @@
 
 Files from the video **I Gave an AI Agent 8 Testing Rules. Did It Follow Them?** by The QA Bench.
 
-**Watch the video:** link coming soon
+**Watch the video:** https://youtu.be/QVe6n5NpUg0
 
 Claude Code got the same 10 test automation prompts twice, on the same small [Karate](https://github.com/karatelabs/karate) project. The first time there was no rules file. The second time the project had a `CLAUDE.md` with 8 rules. Every output was then scored against those rules.
 
