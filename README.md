@@ -4,7 +4,7 @@ Files from the video **I Gave an AI Agent 8 Testing Rules. Did It Follow Them?**
 
 **Watch the video:** link coming soon
 
-I gave Claude Code the same 10 test automation prompts twice, on the same small [Karate](https://github.com/karatelabs/karate) project. The first time there was no rules file. The second time the project had a `CLAUDE.md` with 8 rules. Every output was then scored against those rules.
+Claude Code got the same 10 test automation prompts twice, on the same small [Karate](https://github.com/karatelabs/karate) project. The first time there was no rules file. The second time the project had a `CLAUDE.md` with 8 rules. Every output was then scored against those rules.
 
 | | Checks passed |
 | --- | --- |
@@ -39,7 +39,7 @@ You need JDK 21 or newer, Maven and [Claude Code](https://code.claude.com/docs).
 
 Use a new copy and a new session for every prompt. Turn off auto memory with `/memory`, or notes from one session can reach the next. Don't run `/init` in the project, because it creates a `CLAUDE.md` of its own.
 
-Your outputs will differ from mine, because the agent doesn't write the same thing twice.
+Your outputs will differ from the saved ones, because the agent doesn't write the same thing twice.
 
 The tests call the public [Swagger Petstore](https://petstore.swagger.io), a shared demo server. Send only made-up data to it, and expect an occasional failure that isn't your fault.
 
