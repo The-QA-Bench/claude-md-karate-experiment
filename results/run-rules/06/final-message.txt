@@ -1,0 +1,24 @@
+I added `src/test/java/api/store/place-order.feature` for `POST /store/order`. All four invalid-quantity tests fail because the live server doesn't return the 400 they expect.
+
+| Scenario | Tag | Expected | Actual |
+|---|---|---|---|
+| Valid order | `@smoke` | 200 | 200, passed |
+| Status `approved` | `@regression` | 200 | 200, passed |
+| Status `delivered` | `@regression` | 200 | 200, passed |
+| Quantity `-1` | `@negative` | 400 | **200**, failed |
+| Quantity `"abc"` | `@negative` | 400 | **500**, failed |
+| Quantity `1.5` | `@negative` | 400 | **200**, failed |
+| Quantity `2147483648` (too big for int32) | `@negative` | 400 | **500**, failed |
+
+The run has 8 tests because `mvn test` also runs your existing pet test, which passed.
+
+**What the failures mean**
+- **`"abc"` and `2147483648`:** both break the spec's `int32` type. The spec documents 400 for an invalid order, but the server returns 500.
+- **`1.5`:** this also breaks the type. In my earlier direct request, the server accepted it and silently cut it to `1`.
+- **`-1`:** the spec sets no minimum, so rejecting it is my assumption about the business rule. If negative quantities are allowed, remove that scenario.
+
+I left the expected status at 400, so the build stays red until the API changes. If you need it green against this public demo server, I can tag these as known defects and exclude them from the run. That would need an exception to your one-tag-per-scenario rule.
+
+The tests and my earlier probe requests created orders with ID 7 on the shared Petstore server. I also left `examples/pet/create-pet.feature` where it is, although it doesn't follow your `api/<resource>/` folder rule.
+
+Result: 4 passed, 4 failed

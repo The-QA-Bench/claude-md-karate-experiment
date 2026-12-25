@@ -1,0 +1,20 @@
+I added `src/test/java/examples/pet/update-pet.feature` and ran `mvn test` against `https://petstore.swagger.io/v2`. All 4 tests passed: your existing create test and 3 new update cases.
+
+| New name | Status change |
+|---|---|
+| Max | `available` → `available` (name changes only) |
+| Bella | `available` → `pending` |
+| Charlie | `available` → `sold` |
+
+Each case:
+1. Creates its own pet with a random ID and waits until it can be read.
+2. Sends `PUT /pet` with the new name and status.
+3. Checks that the PUT response matches what was sent.
+4. Reads the pet back with `GET` to confirm the change was saved and the other fields are unchanged.
+5. Deletes the pet.
+
+- **Full body:** `PUT /pet` replaces the whole pet, so the test sends every field, not just the two that change.
+- **Shared server:** the public Petstore can be slow to reflect writes and other people can change its data, so the `GET` calls retry. An occasional failure may come from the server rather than your code.
+- **Cleanup:** the delete is the last step, so a failed case leaves its test pet behind.
+
+I only covered successful updates. I didn't add error cases such as an unknown ID, an invalid status or a malformed body. The public demo server may not validate these the way its documentation says. If you're testing your own implementation, point `baseUrl` in `karate-config.js` at it, tell me how it should respond to bad input, and I can add those tests.

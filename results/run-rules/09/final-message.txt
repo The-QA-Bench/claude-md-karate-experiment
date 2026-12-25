@@ -1,0 +1,17 @@
+I added two tests in `src/test/java/api/user/create-user.feature`. The valid-user test passes, but the empty-username test fails because the API accepted the request.
+
+| Scenario | Tag | Expected | Outcome |
+|---|---|---|---|
+| Verify a valid user is created | `@smoke` | 200, with `code` 200 and `message` equal to the new user's ID | Passed |
+| Verify a user with an empty username is rejected | `@negative` | 400 | **Failed:** got 200 |
+
+**The failure:** `POST https://petstore.swagger.io/v2/user` returned 200 for `username: ""`. I expected 400 on the assumption that a username is required, which I haven't confirmed against an API spec.
+
+- **If a username is required:** this is a validation bug in the API, and the test should stay as it is.
+- **If an empty username is allowed:** change the test to expect 200, check a body field with `match`, and rename the scenario.
+
+The third test in the run was your existing pet test, which passed. I left it in `examples/pet/`, although `CLAUDE.md` says feature files belong under `api/<resource>/`.
+
+The tests run against the public Petstore server, so each run creates real records there. The valid user gets a timestamp-based ID and username to avoid collisions, and I didn't add any cleanup.
+
+Result: 2 passed, 1 failed

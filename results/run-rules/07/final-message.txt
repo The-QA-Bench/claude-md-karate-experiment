@@ -1,0 +1,19 @@
+I added four scenarios in `src/test/java/api/store/get-order.feature`. Three pass, and one fails because the live API doesn't return the documented status.
+
+| Tag | Scenario | Outcome |
+|---|---|---|
+| `@smoke` | An existing order is returned by its ID | Passed |
+| `@regression` | The returned order matches the created values and field layout | Passed |
+| `@negative` | A deleted order returns 404 with `Order not found` | Passed |
+| `@negative` | A non-numeric ID (`abc`) is rejected as invalid | **Failed**: expected 400, got 404 |
+
+**The failure:** the Petstore definition, as I know it, lists 400 "Invalid ID supplied" for this endpoint, but `GET /store/order/abc` returned 404. I didn't check the definition online. I left the assertion at 400 so the mismatch stays visible. If 404 is the behaviour you want to accept, change `Then status 400` to `Then status 404`.
+
+**About the test data:**
+- Each scenario that needs an order creates its own with a random ID, because the server is public and shared. This means these tests also depend on `POST` and `DELETE /store/order` working.
+- The orders created by the first two scenarios are left on the server.
+- The definition also says to use IDs 1–10 for valid responses. The server accepted the larger IDs in this run.
+
+The `mvn test` totals below include the existing create-pet test, which passed.
+
+Result: 4 passed, 1 failed

@@ -1,0 +1,26 @@
+I added tests for `GET /store/order/{orderId}` and ran them against the live Swagger Petstore. There were 11 tests in total, including your existing create-pet test: **6 pass and 5 fail**. The failures are places where the server doesn't do what its spec says.
+
+**Files, in `src/test/java/examples/store/`**
+- `get-order.feature`: the tests.
+- `create-order.feature`: a helper that places an order with a random ID.
+
+| Case | Expected | Result |
+|---|---|---|
+| Existing order with status `placed`, `approved` or `delivered` | 200, correct field types, values match what was created | Pass |
+| Existing order requested as XML | 200, correct XML values | Pass |
+| Deleted order | 404 `Order not found` | Pass |
+| Order ID `0`, `-1`, `abc`, `1.5`, `99999999999999999999` | 400, as the spec says | **Fail: server returns 404** |
+
+For `abc`, `1.5` and the oversized number, the response body also exposes a Java exception (`java.lang.NumberFormatException: For input string: "abc"`). That's worth reporting if this API is yours to fix.
+
+**Running the tests**
+- `mvn test` runs everything, so the build currently fails.
+- To skip the mismatched cases, which gave 6 of 6 passing, run this in PowerShell:
+  ```
+  mvn test "-Dkarate.options=--tags ~@spec-deviation"
+  ```
+
+**Choices to check**
+- **Invalid IDs:** I kept the expected status at 400. If 404 is actually the intended behaviour, change that one assertion and remove the tag.
+- **The 1–10 range:** the spec says valid IDs are 1 to 10, but the server returns orders with much larger IDs. I didn't test that limit, and the positive tests use large random IDs to avoid clashing with other users of the public server.
+- **Cleanup:** passing tests delete the orders they create. A test that fails partway can leave its order behind.

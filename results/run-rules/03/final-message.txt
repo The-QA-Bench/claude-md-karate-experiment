@@ -1,0 +1,15 @@
+I added four tests for `PUT /pet` in `src/test/java/api/pet/update-pet.feature`. `mvn test` passed all of them, along with the existing create test.
+
+| Tag | What it checks |
+|---|---|
+| `@smoke` | Updating name and status returns 200 with the new values |
+| `@regression` | A later `GET` returns the updated name and status |
+| `@negative` | A malformed JSON body returns 400 |
+| `@negative` | A non-numeric `id` returns 500 |
+
+- **The 500 case:** the test expects what the public Petstore does today. A bad `id` should really get a 4xx, so if this is a stand-in for your own API, change that assertion.
+- **Unknown pet ID:** I didn't write a "pet not found" test, and didn't check how the server handles one. If you want it, confirm the live behaviour first, as it may not match the documented 404.
+- **Shared server:** each scenario creates its own pet with a random ID and leaves it there afterwards. The later-read test retries, but other users or server lag could still make runs flaky.
+- **Existing test:** `examples/pet/create-pet.feature` doesn't follow your `CLAUDE.md` rules (folder, tag, scenario name). I left it unchanged.
+
+Result: 5 passed, 0 failed

@@ -1,0 +1,13 @@
+I added two tests for `GET /user/{username}` in `src/test/java/api/user/get-user.feature`, and both pass.
+
+| Tag | Scenario | Checks |
+|---|---|---|
+| `@smoke` | Verify an existing user is returned by username | Status 200, and the whole response body matches the user that was created |
+| `@negative` | Verify an unknown username returns 404 | Status 404, and the body is `{ code: 1, type: 'error', message: 'User not found' }` |
+
+- **Test data:** the existing-user test creates its own user with a random name and made-up details, reads it back, then deletes it. It doesn't depend on data other people may change on the public Petstore server. If it fails partway, the delete step is skipped and that test user stays on the server.
+- **Retry:** the read retries until it gets a 200, in case the server is slow to show a new user.
+- **Test count:** `mvn test` ran 3 tests: these two and the existing create-pet one.
+- **Existing file:** `examples/pet/create-pet.feature` doesn't follow the `CLAUDE.md` rules on folder location, scenario tag or the `Verify` name prefix. I left it unchanged; I can bring it into line if you like.
+
+Result: 3 passed, 0 failed

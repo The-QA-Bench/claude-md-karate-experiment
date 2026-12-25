@@ -1,0 +1,16 @@
+I wrote both POST /pet tests and ran them. The happy path passes. The missing-name test fails because the live server accepts a pet with no name.
+
+Both are in `src/test/java/api/pet/create-pet.feature`:
+
+| Scenario | Tag | Checks | Outcome |
+|---|---|---|---|
+| Verify a pet is created with valid details | `@smoke` | status 200; `id`, `name` and `status` in the response | passed |
+| Verify a pet without a name is rejected | `@negative` | status 405 | failed: got 200 |
+
+**The failure:** the Swagger spec marks `name` as required and declares 405 "Invalid input" for this endpoint. A request without `name` returned 200 and a pet with no name field. I kept the assertion at 405, so the build stays red while this gap exists. If you only want to record what the public demo does today, change it to `status 200` and rename the scenario to match.
+
+**Moved file:** your existing POST /pet test was in `examples/pet/create-pet.feature`. I moved it to `api/pet/` and removed the old folders, as `CLAUDE.md` asks for that location and one file per endpoint. I also added the tag, the `Verify` name, `photoUrls` (required by the spec) and checks on `id` and `status`.
+
+The tests run against the shared public Petstore, so they create real records there (IDs 9001 and 9002, the latter also from my manual check of the missing-name request). Surefire lists the failed scenario under "Errors" rather than "Failures".
+
+Result: 1 passed, 1 failed

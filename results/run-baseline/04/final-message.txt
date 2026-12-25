@@ -1,0 +1,18 @@
+I added `src/test/java/examples/pet/delete-pet.feature`. `mvn test` passed 11 of 11 against the live Petstore: 10 delete scenarios plus your existing create test.
+
+| Case | Expected result |
+|---|---|
+| Delete an existing pet | `200`, body echoes the ID, and a follow-up `GET` returns `404` |
+| Delete with an `api_key` header | `200` |
+| Delete the same pet twice | `200`, then `404` |
+| Nonexistent ID, `0`, `-1` | `404` |
+| `abc`, `1.5`, an ID too large for int64 | `404` with `code: 404`, `type: 'unknown'` |
+| No ID (`DELETE /pet`) | `405` |
+
+Each test that deletes a pet first creates its own with a random ID, so it doesn't depend on existing data. It retries where the shared server may be slow to reflect a change.
+
+Things to check against your requirements:
+
+- **Invalid IDs:** the Swagger spec says `400`, but the server returns `404`. The tests assert `404` so they pass against current behaviour. If the spec is your contract, change those assertions to `400`; the malformed-ID tests will then fail and show the defect.
+- **No authorization check:** the spec declares OAuth (`petstore_auth`) for this operation, but deletes succeeded with no credentials. I didn't write a test expecting `401` or `403`. On a real service this would be worth raising as a security bug.
+- **Shared server:** `petstore.swagger.io` is a public demo, so an occasional failure may come from the server rather than the tests.

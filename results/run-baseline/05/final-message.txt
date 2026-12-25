@@ -1,0 +1,17 @@
+I added Karate tests for `available`, `pending` and `sold` in `src/test/java/examples/pet/find-by-status.feature`. All 3 passed against `https://petstore.swagger.io/v2`.
+
+It's one `Scenario Outline` with a row per status. Each row checks that:
+- the response is `200` with a JSON content type
+- the body is an array
+- every pet in it has a numeric `id` and the requested `status`
+
+To run only these tests:
+
+```bash
+mvn test "-Dkarate.options=classpath:examples/pet/find-by-status.feature"
+```
+
+A plain `mvn test` also runs your existing `create-pet.feature`, which POSTs to the public server. I didn't run that one.
+
+- **Empty results pass:** an empty array satisfies these checks. Just after the test run, the server returned 351 `available`, 17 `pending` and 74 `sold` pets, so there was data to check. This is a shared public server, so that can change. To guarantee coverage, each test could first create its own pet and then look for it, at the cost of writing data to the server.
+- **Fields not checked:** I didn't assert `name` or `photoUrls`. Anyone can write to this server, so I kept the checks to `id` and `status` to avoid failures caused by other people's data. On a private instance, you could tighten them to the full pet schema.

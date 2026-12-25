@@ -1,0 +1,24 @@
+I wrote five Karate tests for `GET /store/inventory`, and all five passed against the live `petstore.swagger.io` (5 run, 0 failures).
+
+They're in `src/test/java/examples/store/get-inventory.feature`:
+
+| Scenario | What it checks |
+|---|---|
+| Response shape | 200, JSON content type, and every value is a non-negative int32 |
+| `api_key` header | The request is accepted with the key the spec defines |
+| Count accuracy | A pet created with a unique status shows up with a count of exactly 1 |
+| POST | Returns 405 |
+| `Accept: application/xml` | Returns 406 |
+
+I also added `delete-pet.feature`, a cleanup helper that removes the test pet even if an assertion fails.
+
+To run just these:
+
+```
+mvn test "-Dkarate.options=classpath:examples/store"
+```
+
+- **No authentication test:** the spec says this endpoint requires `api_key`, but the live server returned 200 without one. I didn't write a test expecting 401, because it would fail. If your own deployment enforces the key, add that case.
+- **405 and 406:** these aren't in the spec. They record how the server behaves today, so remove them if you only want to test the documented contract.
+- **Shared sandbox:** the count test creates and deletes a real pet on the public server, and outages or other users' activity there could make tests flaky.
+- **Java version:** your `pom.xml` targets Java 21, but `java` on your PATH is 17. Maven worked because `JAVA_HOME` points to JDK 27, so a machine or CI job without JDK 21 or later won't build this.

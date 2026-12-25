@@ -1,0 +1,16 @@
+I added 5 tests for `DELETE /pet/{petId}` in `src/test/java/api/pet/delete-pet.feature`, and they all passed on a run against the live Petstore.
+
+| Tag | Scenario | Expected |
+|---|---|---|
+| `@smoke` | Delete an existing pet | 200, with the body echoing the pet ID |
+| `@regression` | A deleted pet can't be retrieved | GET returns 404 `Pet not found` |
+| `@negative` | Delete the same pet twice | 404 |
+| `@negative` | Delete a non-existent pet | 404 |
+| `@negative` | Delete with a non-numeric ID (`abc`) | 404, `NumberFormatException` message |
+
+- **Spec mismatch:** the Swagger spec documents 400 for an invalid ID, but the live server returns 404 and exposes a Java exception name in the message. The test asserts what the server does now, so it passes. If the spec is the contract, change it to expect 400 and treat the failure as an API bug.
+- **Not covered:** the optional `api_key` header. I didn't test whether the server enforces it, and the delete calls succeeded without it.
+- **Shared server:** the Petstore is public, so I used random pet IDs and retries to reduce flakiness. Occasional failures from other users or server lag are still possible.
+- **Test count:** `mvn test` also runs the existing create-pet scenario, so the total below is 6. I left that file in `examples/pet/`, although your rules would put it under `api/pet/`.
+
+Result: 6 passed, 0 failed

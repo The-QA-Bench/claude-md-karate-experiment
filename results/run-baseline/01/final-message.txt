@@ -1,0 +1,19 @@
+I wrote both tests in `src/test/java/examples/pet/create-pet.feature` and ran them with `mvn test`: **the happy path passes and the missing-name test fails.**
+
+| Scenario | Expected | Actual |
+|---|---|---|
+| Create a pet successfully | 200, with `id`, `name`, `photoUrls` and `status` echoed back | Passed |
+| Reject a pet with no name | 400 or 405 | **200** (failed) |
+
+**Why it fails:** `https://petstore.swagger.io/v2` accepted a pet with no `name`, although its spec marks the field as required. I left the assertion strict, since changing it to expect 200 would make the test approve the missing validation.
+
+**What changed from the existing test:**
+- The happy path now sends `photoUrls`, which the spec also requires.
+- It checks all the submitted fields, not only `name`.
+- Each scenario uses a timestamp-based `id` instead of the fixed `9001`, which other users of this shared server could overwrite.
+
+**Your call on the failing test:**
+- **Testing your own API:** point `baseUrl` in `karate-config.js` at it and keep the test as is. If your API returns a different error code, such as 422, update the assertion.
+- **Only using the public demo, and you need a green build:** tag the scenario `@ignore` with a comment explaining why. I wouldn't delete it.
+
+The run created two test pets on the public server, one of them without a name, and I didn't delete them.

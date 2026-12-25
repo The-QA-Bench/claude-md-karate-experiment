@@ -1,0 +1,16 @@
+I added tests for `POST /store/order` in `src/test/java/examples/store/place-order.feature`. In the last `mvn test` run, 6 tests ran, 2 passed (the valid order and your existing create-pet test) and 4 failed, so the build is red.
+
+The failures are the invalid-quantity cases. Each expects 400, which the API spec lists as "Invalid Order":
+
+| `quantity` | Expected | Actual |
+|---|---|---|
+| `-5` | 400 | **200**, order accepted |
+| `"abc"` | 400 | **500** |
+| `1.5` | 400 | **200** (an earlier manual request showed it stored as `1`) |
+| `2147483648` (int32 overflow) | 400 | **500** |
+
+I left the assertions at 400, because changing them to match the server would make the tests approve this behaviour.
+
+- **Business rule to confirm:** the spec sets no minimum for `quantity`, so rejecting `-5` is my assumption. The server also accepted `0` in a manual request. I didn't add a test for it, but if zero should be invalid, add a `| zero | 0 |` row.
+- **Keeping CI green:** the four cases are tagged `@known-defect`, so you can exclude that tag from the gating run. The tag alone doesn't skip them.
+- **Shared server:** the tests run against the public `petstore.swagger.io`, and they and my manual requests created demo orders there. Its behaviour and availability can change without notice.

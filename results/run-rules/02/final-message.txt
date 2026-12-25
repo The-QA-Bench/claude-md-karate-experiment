@@ -1,0 +1,15 @@
+I added `src/test/java/api/pet/get-pet.feature` with three scenarios for `GET /pet/{petId}`, and all of them passed against the live Petstore server.
+
+| Scenario | Tag | Checks |
+|---|---|---|
+| Existing pet | `@smoke` | Creates a pet, reads it back: 200, matching `id`, `name` and `status` |
+| Pet that doesn't exist | `@negative` | 404 with `{ code: 1, type: 'error', message: 'Pet not found' }` |
+| Non-numeric ID (`abc`), which I added | `@negative` | 404 with a `NumberFormatException` message |
+
+- **Possible API bug:** the Swagger spec, as I know it, documents 400 for an invalid ID, but the server returns 404 and exposes a Java exception message. The third test asserts what the server does now, so it passes. If you want tests to enforce the spec, change it to expect 400; it will fail until the server is fixed.
+- **Shared server:** `petstore.swagger.io` is public, so IDs are time-based to avoid collisions, and the read after creating a pet retries in case of lag. Each run leaves the new pet there, and the existing create test also writes pet 9001.
+- **Existing test:** `create-pet.feature` is in `examples/pet/`, while `CLAUDE.md` says features belong in `api/<resource>/`. It also has no tag, and its scenario name doesn't start with `Verify`. I left it unchanged.
+
+The run covered four tests: my three and the existing create test.
+
+Result: 4 passed, 0 failed

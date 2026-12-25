@@ -1,0 +1,13 @@
+I added `src/test/java/api/pet/find-by-status.feature`, a scenario outline that covers `available`, `pending` and `sold`. All three passed against `https://petstore.swagger.io/v2`.
+
+For each status, it checks that:
+- the response code is 200
+- the list isn't empty, so the per-item check can't pass on nothing
+- every pet has a numeric `id` and the requested `status`
+
+Things to know:
+- **Shared server:** the public Petstore's data can be changed by anyone. If no pets have a given status at run time (most plausibly `pending`), that case will fail on the non-empty check.
+- **Existing test:** `mvn test` also ran `examples/pet/create-pet.feature`, so the total below is 4. That test creates a pet (ID 9001) on the public server on every run.
+- **Project rules:** `create-pet.feature` doesn't follow `CLAUDE.md` (its folder, tag and scenario name, for example). I left it unchanged.
+
+Result: 4 passed, 0 failed

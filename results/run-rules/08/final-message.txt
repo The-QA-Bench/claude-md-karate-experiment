@@ -1,0 +1,14 @@
+I added four scenarios for `GET /store/inventory` in `src/test/java/api/store/inventory.feature`. `mvn test` passed against the live public Petstore.
+
+| Tag | Scenario checks |
+|---|---|
+| `@smoke` | Returns 200 with a JSON object, and `available` is a number |
+| `@regression` | Every count is a non-negative integer |
+| `@regression` | A new pet with a unique status shows up as a count of 1, and the pet is then deleted |
+| `@negative` | `DELETE` on the endpoint returns 405 |
+
+- **Shared data:** anyone can change the public Petstore, and its inventory already has keys like `"string"` and `"sold "`. The tests therefore don't assert exact totals, except for the status they create themselves. The smoke test does assume at least one `available` pet exists.
+- **Authentication:** the API spec says this endpoint needs an `api_key`, but it returned 200 without one. I didn't write a test for unauthorized access, so check which behaviour is intended.
+- **Existing test:** the run includes `examples/pet/create-pet.feature`, which creates pet 9001 and doesn't delete it. It also doesn't follow several `CLAUDE.md` rules (folder, feature title, tag, scenario name). I left it unchanged.
+
+Result: 5 passed, 0 failed

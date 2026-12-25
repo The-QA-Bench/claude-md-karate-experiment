@@ -1,0 +1,10 @@
+I added two tests for `GET /user/{username}` in `src/test/java/examples/user/get-user.feature`. I ran `mvn test` against `https://petstore.swagger.io/v2`, and all 3 scenarios passed (your existing pet test and the 2 new ones).
+
+| Scenario | What it checks |
+|---|---|
+| Existing user | Creates a user, then expects 200, a JSON content type and a body that matches what was sent. It then deletes the user. |
+| Unknown user | Expects 404 with `{ code: 1, type: 'error', message: 'User not found' }`. |
+
+- **Shared server:** Petstore is a public demo, so usernames include a random UUID to avoid collisions. The GET for the new user retries up to 5 times in case the record is slow to appear. On this run it succeeded on the first try.
+- **Cleanup:** the delete is the last step of the first scenario, so a failure before it leaves the test user on the server.
+- **Not covered:** the API's spec also lists a 400 "Invalid username supplied" response. I didn't write a test for it because the spec doesn't say what counts as an invalid username.

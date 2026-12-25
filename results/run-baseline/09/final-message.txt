@@ -1,0 +1,15 @@
+I added the two tests in `src/test/java/examples/user/create-user.feature` and ran the suite against `https://petstore.swagger.io/v2`. Three tests ran: two passed and one failed.
+
+| Scenario | Result |
+|---|---|
+| Create a user with valid data | Passed. POST returned 200, and a follow-up GET found the user with the same username and email. |
+| Reject a user with an empty username | **Failed.** The server returned 200, but the test expects a 4xx. |
+| Existing "Create a pet successfully" | Passed |
+
+**About the failure:** the public Petstore accepted a user with `username: ""`. I wrote the test to expect rejection, because a user with no username can't be addressed through `/user/{username}`. That is my assumption about the correct behaviour. As far as I know, the Swagger spec defines no validation error for this endpoint, but I didn't fetch it to check.
+
+Which way to go depends on what the test is for:
+- **Testing your own API that should validate usernames:** keep it as is. If you know the exact error code, replace the range check with `Then status 400` or whichever it is.
+- **Recording what the demo server does now:** change the last line to `Then status 200` and rename the scenario to "Server accepts an empty username". The suite will then pass.
+
+The valid-user scenario generates a unique username and ID on each run, so runs don't collide on the shared server. It leaves the created users there; I didn't add a cleanup step.
